@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration - Rappi Planning</title>
+    <link rel="stylesheet" href="rappi-design-system.css">
+    <style>
+        body { margin: 0; display: flex; }
+        
+        .config-section {
+            margin-bottom: var(--space-6);
+        }
+        
+        .section-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--gray-900);
+            margin-bottom: var(--space-4);
+            padding-bottom: var(--space-3);
+            border-bottom: 2px solid var(--rappi-coral);
+        }
+        
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--text-sm);
+        }
+        
+        .config-table thead {
+            background: var(--gray-50);
+        }
+        
+        .config-table th {
+            padding: var(--space-3);
+            text-align: left;
+            font-weight: var(--font-semibold);
+            color: var(--gray-600);
+            border-bottom: 1px solid var(--gray-border);
+        }
+        
+        .config-table td {
+            padding: var(--space-3);
+            border-bottom: 1px solid var(--gray-100);
+        }
+        
+        .config-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+        
+        .config-table input[type="text"],
+        .config-table input[type="number"],
+        .config-table input[type="month"] {
+            width: 100%;
+        }
+        
+        .editing {
+            background: var(--rappi-orange-light) !important;
+        }
+        
+        .planning-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: var(--space-4);
+            max-width: 800px;
+        }
+        
+        .alert-success {
+            display: none;
+        }
+        
+        .alert-success.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cycle-list {
+            margin-top: var(--space-4);
+            max-width: 800px;
+        }
+
+        .cycle-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-3);
+            border: 1px solid var(--gray-border);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-2);
+        }
+
+        .cycle-item.active {
+            background: var(--rappi-coral-light);
+            border-color: var(--rappi-coral);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">Growth Walk</div>
+        <div class="sidebar-subtitle">Rappi Planning Tools</div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">📊 Growth Walk</a>
+        <a href="config.html" class="nav-item active">⚙️ Configuration</a>
+        <a href="cannibalization.html" class="nav-item">🔄 Cannibalization</a>
+        <a href="approval.html" class="nav-item">✅ Approval</a>
+    </nav>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="page-title">Configuration Panel</div>
+        <div class="page-meta">Master Data Management</div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Success Alert -->
+        <div class="alert alert-success" id="successAlert">
+            <div class="alert-title">Success!</div>
+            Changes saved successfully.
+        </div>
+
+        <!-- Planning Cycle Configuration -->
+        <div class="card config-section">
+            <div class="section-title">📅 Planning Cycle</div>
+            
+            <h4 style="font-size: 14px; font-weight: 600; margin-bottom: var(--space-3);">Create New Planning Cycle</h4>
+            <div class="planning-grid">
+                <div class="form-group">
+                    <label class="form-label">Cycle Name</label>
+                    <input type="text" id="cycleName" class="form-input" placeholder="e.g. Q2 2026, H2 2026">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Start Month</label>
+                    <input type="month" id="startMonth" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Number of Months</label>
+                    <input type="number" id="monthCount" min="1" max="24" class="form-input" value="3">
+                </div>
+            </div>
+            <button class="btn btn-success" onclick="createPlanningCycle()">Create & Activate Cycle</button>
+
+            <div class="cycle-list" id="cycleList"></div>
+        </div>
+
+        <!-- Pods -->
+        <div class="card config-section">
+            <div class="section-title">Pods</div>
+            <table class="config-table" id="podsTable">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Name</th>
+                        <th style="width: 200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button class="btn btn-primary" onclick="addPod()" style="margin-top: var(--space-4);">+ Add Pod</button>
+        </div>
+
+        <!-- Initiative Types -->
+        <div class="card config-section">
+            <div class="section-title">Initiative Types</div>
+            <table class="config-table" id="initiativeTypesTable">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Name</th>
+                        <th style="width: 200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button class="btn btn-primary" onclick="addInitiativeType()" style="margin-top: var(--space-4);">+ Add Initiative Type</button>
+        </div>
+
+        <!-- Initiative Categories -->
+        <div class="card config-section">
+            <div class="section-title">Initiative Categories</div>
+            <table class="config-table" id="initiativeCategoriesTable">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Name</th>
+                        <th style="width: 200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button class="btn btn-primary" onclick="addInitiativeCategory()" style="margin-top: var(--space-4);">+ Add Initiative Category</button>
+        </div>
+
+        <!-- Countries -->
+        <div class="card config-section">
+            <div class="section-title">Countries</div>
+            <table class="config-table" id="countriesTable">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Name</th>
+                        <th style="width: 200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button class="btn btn-primary" onclick="addCountry()" style="margin-top: var(--space-4);">+ Add Country</button>
+        </div>
+
+        <!-- Metrics -->
+        <div class="card config-section">
+            <div class="section-title">Metrics</div>
+            <table class="config-table" id="metricsTable">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Name</th>
+                        <th style="width: 200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button class="btn btn-primary" onclick="addMetric()" style="margin-top: var(--space-4);">+ Add Metric</button>
+        </div>
+
+        <!-- P&L Lines -->
+        <div class="card config-section">
+            <div class="section-title">P&L Lines</div>
+            <table class="config-table" id="pnlLinesTable">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Name</th>
+                        <th style="width: 200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button class="btn btn-primary" onclick="addPnLLine()" style="margin-top: var(--space-4);">+ Add P&L Line</button>
+        </div>
+
+        <!-- Verticals -->
+        <div class="card config-section">
+            <div class="section-title">Verticals</div>
+            <table class="config-table" id="verticalsTable">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Name</th>
+                        <th style="width: 200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button class="btn btn-primary" onclick="addVertical()" style="margin-top: var(--space-4);">+ Add Vertical</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let configData = {};
+    let cycles = [];
+
+    async function loadConfig() {
+        try {
+            const response = await fetch('/api/config/all');
+            configData = await response.json();
+            
+            renderTable('podsTable', configData.pods);
+            renderTable('initiativeTypesTable', configData.initiativeTypes);
+            renderTable('initiativeCategoriesTable', configData.initiativeCategories);
+            renderTable('countriesTable', configData.countries);
+            renderTable('metricsTable', configData.metrics);
+            renderTable('pnlLinesTable', configData.pnlLines);
+            renderTable('verticalsTable', configData.verticals);
+
+            loadCycles();
+        } catch (error) {
+            console.error('Error loading config:', error);
+        }
+    }
+
+    async function loadCycles() {
+        try {
+            const response = await fetch('/api/planning-cycle/all');
+            cycles = await response.json();
+            renderCycles();
+        } catch (error) {
+            console.error('Error loading cycles:', error);
+        }
+    }
+
+    function renderCycles() {
+        const container = document.getElementById('cycleList');
+        
+        if (cycles.length === 0) {
+            container.innerHTML = '<p class="text-secondary" style="margin-top: var(--space-4);">No planning cycles created yet</p>';
+            return;
+        }
+
+        let html = '<h4 style="font-size: 14px; font-weight: 600; margin: var(--space-6) 0 var(--space-3) 0;">Existing Cycles</h4>';
+        
+        cycles.forEach(cycle => {
+            html += `
+                <div class="cycle-item${cycle.isActive ? ' active' : ''}">
+                    <div>
+                        <div style="font-weight: 600; color: var(--gray-900);">${cycle.cycleName}</div>
+                        <div style="font-size: var(--text-xs); color: var(--gray-500); margin-top: 2px;">
+                            ${cycle.startMonth} to ${cycle.endMonth} (${cycle.monthCount} months)
+                            ${cycle.isActive ? ' • <strong style="color: var(--rappi-coral);">ACTIVE</strong>' : ''}
+                        </div>
+                    </div>
+                    <div>
+                        ${!cycle.isActive ? `<button class="btn btn-sm btn-secondary" onclick="activateCycle(${cycle.id})">Set Active</button>` : ''}
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    async function createPlanningCycle() {
+        const cycleName = document.getElementById('cycleName').value;
+        const startMonth = document.getElementById('startMonth').value;
+        const monthCount = parseInt(document.getElementById('monthCount').value);
+
+        if (!cycleName || !startMonth || !monthCount) {
+            alert('Please fill all fields');
+            return;
+        }
+
+        try {
+            await fetch('/api/planning-cycle/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cycleName, startMonth, monthCount })
+            });
+
+            showSuccess();
+            document.getElementById('cycleName').value = '';
+            document.getElementById('startMonth').value = '';
+            document.getElementById('monthCount').value = '3';
+            loadCycles();
+        } catch (error) {
+            alert('Error creating cycle: ' + error.message);
+        }
+    }
+
+    async function activateCycle(cycleId) {
+        try {
+            await fetch(`/api/planning-cycle/activate/${cycleId}`, {
+                method: 'PUT'
+            });
+            showSuccess();
+            loadCycles();
+        } catch (error) {
+            alert('Error activating cycle: ' + error.message);
+        }
+    }
+
+    function renderTable(tableId, data) {
+        const tbody = document.querySelector(`#${tableId} tbody`);
+        tbody.innerHTML = '';
+        
+        data.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${item.id}</td>
+                <td>
+                    <input type="text" value="${item.name || ''}" 
+                           id="name-${tableId}-${item.id}" 
+                           class="form-input"
+                           onchange="markEdited('${tableId}', ${item.id})">
+                </td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="saveItem('${tableId}', ${item.id})">Save</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteItem('${tableId}', ${item.id})">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function markEdited(tableId, id) {
+        const row = document.querySelector(`#name-${tableId}-${id}`).closest('tr');
+        row.classList.add('editing');
+    }
+
+    async function saveItem(tableId, id) {
+        const endpoint = getEndpoint(tableId);
+        const nameInput = document.getElementById(`name-${tableId}-${id}`);
+        const name = nameInput.value.trim();
+        
+        if (!name) {
+            alert('Name cannot be empty');
+            return;
+        }
+        
+        try {
+            await fetch(`/api/config/${endpoint}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            
+            showSuccess();
+            nameInput.closest('tr').classList.remove('editing');
+        } catch (error) {
+            alert('Error saving: ' + error.message);
+        }
+    }
+
+    async function deleteItem(tableId, id) {
+        if (!confirm('Are you sure you want to delete this item?')) return;
+        
+        const endpoint = getEndpoint(tableId);
+        
+        try {
+            await fetch(`/api/config/${endpoint}/${id}`, {
+                method: 'DELETE'
+            });
+            
+            showSuccess();
+            loadConfig();
+        } catch (error) {
+            alert('Error deleting: ' + error.message);
+        }
+    }
+
+    async function addPod() { await addItem('pods', 'podsTable'); }
+    async function addInitiativeType() { await addItem('initiative-types', 'initiativeTypesTable'); }
+    async function addInitiativeCategory() { await addItem('initiative-categories', 'initiativeCategoriesTable'); }
+    async function addCountry() { await addItem('countries', 'countriesTable'); }
+    async function addMetric() { await addItem('metrics', 'metricsTable'); }
+    async function addPnLLine() { await addItem('pnl-lines', 'pnlLinesTable'); }
+    async function addVertical() { await addItem('verticals', 'verticalsTable'); }
+
+    async function addItem(endpoint, tableId) {
+        const name = prompt('Enter name:');
+        if (!name) return;
+        
+        try {
+            await fetch(`/api/config/${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            
+            showSuccess();
+            loadConfig();
+        } catch (error) {
+            alert('Error adding: ' + error.message);
+        }
+    }
+
+    function getEndpoint(tableId) {
+        const map = {
+            'podsTable': 'pods',
+            'initiativeTypesTable': 'initiative-types',
+            'initiativeCategoriesTable': 'initiative-categories',
+            'countriesTable': 'countries',
+            'metricsTable': 'metrics',
+            'pnlLinesTable': 'pnl-lines',
+            'verticalsTable': 'verticals'
+        };
+        return map[tableId];
+    }
+
+    function showSuccess() {
+        const alert = document.getElementById('successAlert');
+        alert.classList.add('show');
+        setTimeout(() => { alert.classList.remove('show'); }, 3000);
+    }
+
+    loadConfig();
+</script>
+</body>
+</html>

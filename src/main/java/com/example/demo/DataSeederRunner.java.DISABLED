@@ -1,0 +1,43 @@
+package com.example.demo;
+
+import com.example.demo.service.CannibalizationSeeder;
+import com.example.demo.service.CsvSeederService;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+@Component
+public class DataSeederRunner implements CommandLineRunner {
+
+    private final CannibalizationSeeder cannibalizationSeeder;
+    private final CsvSeederService csvSeederService;
+
+    public DataSeederRunner(CannibalizationSeeder cannibalizationSeeder,
+                            CsvSeederService csvSeederService) {
+        this.cannibalizationSeeder = cannibalizationSeeder;
+        this.csvSeederService = csvSeederService;
+    }
+
+    @Override
+    public void run(String... args) throws Exception {
+        System.out.println("--- SEEDER STARTING ---");
+        
+        // Note: These paths are relative to src/main/resources/
+        System.out.println("[1/2] Loading cannibalization rules from model_append - Sheet2.csv ...");
+        try {
+            cannibalizationSeeder.seed("model_append - Sheet2.csv");
+            System.out.println("✅ Cannibalization rules loaded successfully");
+        } catch (Exception e) {
+            System.out.println("❌ Error loading cannibalization rules: " + e.getMessage());
+        }
+
+        System.out.println("[2/2] Loading initiatives from model_append - Sheet1.csv ...");
+        try {
+            csvSeederService.seed("model_append - Sheet1.csv");
+            System.out.println("✅ Initiatives loaded successfully");
+        } catch (Exception e) {
+            System.out.println("❌ Error loading initiatives: " + e.getMessage());
+        }
+
+        System.out.println("--- SEEDER DONE ---");
+    }
+}

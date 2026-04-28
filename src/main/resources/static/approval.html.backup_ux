@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approval Panel - Rappi Planning</title>
+    <link rel="stylesheet" href="rappi-design-system.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body { margin: 0; display: flex; }
+        
+        .country-pills {
+            display: flex;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+            margin-bottom: var(--space-6);
+        }
+        
+        .pill.country-mexico {
+            background: linear-gradient(to bottom, #006847 0%, #006847 33%, #FFFFFF 33%, #FFFFFF 66%, #CE1126 66%, #CE1126 100%);
+            color: var(--white);
+            font-weight: var(--font-bold);
+        }
+        
+        .pill.country-mexico.active {
+            box-shadow: 0 0 0 3px var(--rappi-coral);
+        }
+        
+        .pill.country-colombia {
+            background: linear-gradient(to bottom, #FCD116 0%, #FCD116 50%, #003893 50%, #003893 75%, #CE1126 75%, #CE1126 100%);
+            color: var(--white);
+            font-weight: var(--font-bold);
+        }
+        
+        .pill.country-colombia.active {
+            box-shadow: 0 0 0 3px var(--rappi-coral);
+        }
+        
+        .pill.country-argentina {
+            background: linear-gradient(to bottom, #74ACDF 0%, #74ACDF 33%, #FFFFFF 33%, #FFFFFF 66%, #74ACDF 66%, #74ACDF 100%);
+            color: var(--gray-900);
+            font-weight: var(--font-bold);
+        }
+        
+        .pill.country-argentina.active {
+            box-shadow: 0 0 0 3px var(--rappi-coral);
+        }
+        
+        .pill.country-peru {
+            background: linear-gradient(to right, #D91023 0%, #D91023 33%, #FFFFFF 33%, #FFFFFF 66%, #D91023 66%, #D91023 100%);
+            color: var(--white);
+            font-weight: var(--font-bold);
+        }
+        
+        .pill.country-peru.active {
+            box-shadow: 0 0 0 3px var(--rappi-coral);
+        }
+        
+        .pill.country-chile {
+            background: linear-gradient(to bottom, #FFFFFF 0%, #FFFFFF 50%, #D52B1E 50%, #D52B1E 100%);
+            color: var(--gray-900);
+            font-weight: var(--font-bold);
+        }
+        
+        .pill.country-chile.active {
+            box-shadow: 0 0 0 3px var(--rappi-coral);
+        }
+        
+        .pill.country-brazil {
+            background: linear-gradient(135deg, #009739 0%, #009739 40%, #FEDD00 40%, #FEDD00 60%, #002776 60%, #002776 100%);
+            color: var(--white);
+            font-weight: var(--font-bold);
+        }
+        
+        .pill.country-brazil.active {
+            box-shadow: 0 0 0 3px var(--rappi-coral);
+        }
+        
+        .pill.country-ecuador {
+            background: linear-gradient(to bottom, #FFD100 0%, #FFD100 33%, #0033A0 33%, #0033A0 66%, #EF3340 66%, #EF3340 100%);
+            color: var(--white);
+            font-weight: var(--font-bold);
+        }
+        
+        .pill.country-ecuador.active {
+            box-shadow: 0 0 0 3px var(--rappi-coral);
+        }
+        
+        .pill.country-uruguay {
+            background: linear-gradient(to bottom, #FFFFFF 0%, #FFFFFF 20%, #0038A8 20%, #0038A8 40%, #FFFFFF 40%, #FFFFFF 60%, #0038A8 60%, #0038A8 80%, #FFFFFF 80%, #FFFFFF 100%);
+            color: var(--gray-900);
+            font-weight: var(--font-bold);
+        }
+        
+        .pill.country-uruguay.active {
+            box-shadow: 0 0 0 3px var(--rappi-coral);
+        }
+        
+        .pill.country-costarica {
+            background: linear-gradient(to bottom, #002B7F 0%, #002B7F 20%, #FFFFFF 20%, #FFFFFF 40%, #CE1126 40%, #CE1126 60%, #FFFFFF 60%, #FFFFFF 80%, #002B7F 80%, #002B7F 100%);
+            color: var(--white);
+            font-weight: var(--font-bold);
+        }
+        
+        .pill.country-costarica.active {
+            box-shadow: 0 0 0 3px var(--rappi-coral);
+        }
+        
+        .stats-grid-7 {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: var(--space-3);
+            margin-bottom: var(--space-6);
+        }
+        
+        .stat-card-compact {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--gray-border);
+            border-left-width: var(--border-width-accent);
+            padding: var(--space-3);
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+        
+        .stat-card-compact:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .stat-card-compact.coral { border-left-color: var(--rappi-coral); }
+        .stat-card-compact.mint { border-left-color: var(--rappi-mint); }
+        .stat-card-compact.blue { border-left-color: var(--rappi-blue); }
+        
+        .stat-label-compact {
+            font-size: var(--text-xs);
+            color: var(--gray-medium);
+            margin-bottom: var(--space-1);
+            font-weight: var(--font-medium);
+            line-height: 1.3;
+        }
+        
+        .stat-value-compact {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--gray-charcoal);
+            line-height: var(--leading-none);
+        }
+        
+        .chart-section {
+            margin-bottom: var(--space-6);
+        }
+        
+        .chart-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+            flex-wrap: wrap;
+            gap: var(--space-4);
+        }
+        
+        .chart-tabs {
+            display: flex;
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+            padding: 2px;
+            gap: 2px;
+        }
+        
+        .chart-tab {
+            background: transparent;
+            border: none;
+            padding: var(--space-2) var(--space-4);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            color: var(--gray-600);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+        }
+        
+        .chart-tab:hover {
+            background: rgba(255,255,255,0.5);
+            color: var(--gray-900);
+        }
+        
+        .chart-tab.active {
+            background: var(--white);
+            color: var(--rappi-coral);
+            font-weight: var(--font-semibold);
+            box-shadow: var(--shadow-xs);
+        }
+        
+        .chart-filters {
+            display: flex;
+            gap: var(--space-3);
+            align-items: center;
+        }
+        
+        .chart-canvas-wrapper {
+            position: relative;
+            height: 400px;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+        }
+        
+        .collapsible-section {
+            margin-bottom: var(--space-6);
+        }
+        
+        .collapsible-section.collapsed .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+        }
+        
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-4);
+            background: var(--rappi-navy);
+            color: var(--white);
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            transition: all var(--transition-fast);
+        }
+        
+        .collapsible-header:hover {
+            background: #252A4D;
+        }
+        
+        .collapsible-header h3 {
+            margin: 0;
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--white);
+        }
+        
+        .collapse-icon {
+            font-size: var(--text-xl);
+            transition: transform var(--transition-fast);
+        }
+        
+        .collapsible-section.collapsed .collapse-icon {
+            transform: rotate(-90deg);
+        }
+        
+        .collapsible-content {
+            max-height: 2000px;
+            overflow: visible;
+            transition: max-height var(--transition-slow);
+        }
+        
+        .view-toggle {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            color: var(--gray-500);
+            user-select: none;
+        }
+        
+        .view-toggle .label { transition: color var(--transition-fast); }
+        .view-toggle .label.active { color: var(--gray-900); font-weight: var(--font-semibold); }
+        
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            cursor: pointer;
+            margin: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: var(--gray-300);
+            border-radius: var(--radius-full);
+            transition: background var(--transition-base);
+        }
+        
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            top: 2px;
+            background: var(--white);
+            border-radius: 50%;
+            transition: transform var(--transition-base);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        input:checked + .toggle-slider {
+            background: var(--rappi-coral);
+        }
+        
+        input:checked + .toggle-slider::before {
+            transform: translateX(20px);
+        }
+        
+        .initiatives-table-wrapper {
+            overflow-x: auto; overflow-y: auto; max-height: 800px;  direction: rtl;
+            margin-top: var(--space-4);
+        }
+        
+        .initiatives-table {
+            direction: ltr;
+            direction: ltr;
+            width: 100%;
+            min-width: 1800px;
+            border-collapse: collapse;
+            font-size: var(--text-xs);
+        }
+        
+        .initiatives-table thead {
+            background: var(--gray-50);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .initiatives-table th {
+            padding: var(--space-2);
+            text-align: center;
+            font-weight: var(--font-semibold);
+            color: var(--gray-600);
+            border-bottom: 2px solid var(--gray-border);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: var(--tracking-wide);
+            white-space: nowrap;
+        }
+        
+        .initiatives-table th.info-col {
+            text-align: left;
+            position: sticky;
+            left: 0;
+            background: var(--gray-50);
+            z-index: 20;
+            min-width: 120px;
+        }
+        
+        .initiatives-table th.month-header {
+            background: var(--rappi-navy);
+            color: var(--white);
+        }
+        
+        .initiatives-table th.month-sub {
+            background: var(--rappi-navy-light);
+            color: var(--gray-700);
+            font-size: 9px;
+        }
+        
+        .initiatives-table td {
+            padding: var(--space-2);
+            border-bottom: 1px solid var(--gray-100);
+            text-align: center;
+            font-size: var(--text-xs);
+        }
+        
+        .initiatives-table td.info-col {
+            text-align: left;
+            position: sticky;
+            left: 0;
+            background: var(--white);
+            border-right: 2px solid var(--gray-200);
+            font-weight: var(--font-medium);
+            z-index: 5;
+        }
+        
+        .initiatives-table tbody tr:hover td {
+            background: var(--gray-50);
+        }
+        
+        .initiatives-table tbody tr:hover td.info-col {
+            background: var(--gray-100);
+        }
+        
+        .initiatives-table input[type="number"] {
+            width: 60px;
+            padding: var(--space-1);
+            text-align: center;
+            font-size: 11px;
+        }
+        
+        .editing-cell {
+            background: var(--rappi-orange-light) !important;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: var(--space-16) var(--space-6);
+            color: var(--gray-400);
+        }
+        
+        .empty-state h3 {
+            color: var(--gray-600);
+            margin-bottom: var(--space-2);
+        }
+        
+        .walk-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--text-sm);
+            background: var(--white);
+            margin-top: var(--space-4);
+        }
+        
+        .walk-table thead th {
+            background: var(--rappi-navy);
+            color: var(--white);
+            padding: var(--space-2) var(--space-3);
+            text-align: right;
+            font-weight: var(--font-semibold);
+            font-size: var(--text-sm);
+        }
+        
+        .walk-table thead th:first-child {
+            text-align: left;
+            min-width: 250px;
+        }
+        
+        .walk-table tbody td {
+            padding: var(--space-2) var(--space-3);
+            text-align: right;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        
+        .walk-table tbody td:first-child {
+            text-align: left;
+        }
+        
+        .row-lever td {
+            background: #DBEAFE;
+            font-weight: var(--font-bold);
+            color: #1E40AF;
+            cursor: pointer;
+        }
+        
+        .row-type td {
+            background: #EFF6FF;
+            font-weight: var(--font-semibold);
+            color: #1E40AF;
+            cursor: pointer;
+        }
+        
+        .row-initiative td {
+            background: var(--white);
+        }
+        
+        .indent-1 { padding-left: 28px !important; }
+        .indent-2 { padding-left: 48px !important; }
+        
+        .chevron {
+            display: inline-block;
+            width: 14px;
+            margin-right: var(--space-1);
+            font-size: 10px;
+            color: #60A5FA;
+            transition: transform var(--transition-fast);
+        }
+        
+        .collapsed-row .chevron {
+            transform: rotate(-90deg);
+        }
+
+        .cycle-info {
+            display: inline-block;
+            padding: var(--space-1) var(--space-3);
+            background: var(--rappi-coral-light);
+            color: var(--rappi-coral);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            margin-left: var(--space-3);
+        }
+/* Pills base */
+.pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Category pills - diferentes colores por categoría */
+.pill-category {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+/* POD pills - diferentes colores por POD */
+.pill-pod {
+    background: #E3F2FD;
+    color: #1565C0;
+}
+
+/* Initiative Type pills - colores Rappi */
+.pill-type-investment {
+    background: #00D9A5;
+    color: white;
+}
+
+.pill-type-organic {
+    background: #FF6B00;
+    color: white;
+}
+
+.pill-type-product {
+    background: #8B5CF6;
+    color: white;
+}
+
+.pill-type-default {
+    background: #F5F5F5;
+    color: #616161;
+}
+
+/* Metric & P&L pills - gray */
+.pill-gray {
+    background: #F5F5F5;
+    color: #616161;
+}
+
+/* Status pills */
+.pill-status-fully {
+    background: #00D9A5;
+    color: white;
+}
+
+.pill-status-partial {
+    background: #0D7FFF;
+    color: white;
+}
+
+.pill-status-pending {
+    background: #FF6B00;
+    color: white;
+}
+
+/* Approval input styling */
+.approval-input {
+    width: 70px;
+    padding: 6px 8px;
+    background: #F0F8FF;
+    color: #0D7FFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.approval-input:focus {
+    outline: none;
+    border-color: #0D7FFF;
+    box-shadow: 0 0 0 3px rgba(13, 127, 255, 0.1);
+}
+
+.approval-input::placeholder {
+    color: #D1D5DB;
+}
+
+/* Sortable headers */
+.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.sortable:hover {
+    background: #F9FAFB;
+}
+
+.sort-icon {
+    font-size: 0.75rem;
+    color: #9CA3AF;
+    margin-left: 4px;
+}
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">Growth Walk</div>
+        <div class="sidebar-subtitle">Rappi Planning Tools</div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">📊 Growth Walk</a>
+        <a href="config.html" class="nav-item">⚙️ Configuration</a>
+        <a href="cannibalization.html" class="nav-item">🔄 Cannibalization</a>
+        <a href="approval.html" class="nav-item active">✅ Approval</a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="top-header">
+        <div class="page-title">
+            Approval Panel
+            <span class="cycle-info" id="cycleInfo">Loading...</span>
+        </div>
+        <div class="page-meta">Initiative Review & Approval</div>
+    </div>
+
+    <div class="content">
+        <div class="alert alert-success" id="successAlert" style="display: none;">
+            <div class="alert-title">Success!</div>
+            Changes saved successfully.
+        </div>
+
+        <div class="card">
+            <h3 class="font-semibold text-lg mb-4">Select Country</h3>
+            <div class="country-pills" id="countryPills"></div>
+        </div>
+
+        <div id="emptyState" class="card empty-state" style="display: none;">
+            <h3>👆 Select a country to view initiatives</h3>
+            <p>Choose a country from above to start reviewing and approving initiatives</p>
+        </div>
+
+        <div id="mainContent" style="display: none;">
+            
+            <!-- Charts Section - Collapsible -->
+            <div class="collapsible-section" id="chartsSection">
+                <div class="collapsible-header" onclick="toggleSection('chartsSection')">
+                    <h3>📈 Growth Walk Charts</h3>
+                    <span class="collapse-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="card chart-section" style="margin-top: var(--space-4);">
+                        <div class="chart-controls">
+                            <div>
+                                <div class="chart-tabs" id="chartTypeTabs">
+                                    <button class="chart-tab active" data-chart="outlook">Outlook</button>
+                                    <button class="chart-tab" data-chart="walk">Walk</button>
+                                </div>
+                            </div>
+                            
+                            <div class="chart-filters">
+                                <div class="view-toggle" id="chartViewToggle" style="display: none;">
+                                    <span class="label active" id="lblChartGross">Gross</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="chartNetToggle" onchange="renderChart()">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <span class="label" id="lblChartNet">Net</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-canvas-wrapper">
+                            <canvas id="mainChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid-7" id="statsContainer"></div>
+
+            <!-- Growth Walk Table - Collapsible -->
+            <div class="collapsible-section collapsed" id="walkSection">
+                <div class="collapsible-header" onclick="toggleSection('walkSection')">
+                    <h3>📊 Growth Walk Table</h3>
+                    <span class="collapse-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="card" style="margin-top: var(--space-4);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                            <div class="view-toggle">
+                                <span class="label active" id="lblWalkGross">Gross</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="walkViewToggle" onchange="renderWalk()">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="label" id="lblWalkNet">Net</span>
+                            </div>
+                        </div>
+                        <div id="walkTableContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Initiative Approvals - Collapsible -->
+            <div class="collapsible-section" id="approvalsSection">
+                <div class="collapsible-header" onclick="toggleSection('approvalsSection')">
+                    <h3>✅ Initiative Approvals (by Month)</h3>
+                    <span class="collapse-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="card" style="margin-top: var(--space-4);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                            <div></div>
+                            <div style="display: flex; gap: var(--space-3);">
+                                <button class="btn btn-success" onclick="saveAllChanges()">💾 Save All Changes</button>
+                                <button class="btn btn-primary" onclick="approveAll()">✅ Approve All (100%)</button>
+                            </div>
+                        <!-- Filter Bar -->
+                        <div style="background: white; padding: var(--space-4); border-radius: var(--radius-lg); margin-bottom: var(--space-4); border: 1px solid var(--color-border);">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-3);">
+                                <!-- Search -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: var(--space-2); color: var(--color-text-secondary);">Search Initiative</label>
+                                    <input type="text" id="searchInput" placeholder="Type to search..." 
+                                           style="width: 100%; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem;"
+                                           oninput="filterTable()">
+                                </div>
+                                
+                                <!-- Category Filter -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: var(--space-2); color: var(--color-text-secondary);">Category</label>
+                                    <select id="categoryFilter" multiple size="1" 
+                                            style="width: 100%; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem;"
+                                            onchange="filterTable()">
+                                    </select>
+                                </div>
+                                
+                                <!-- POD Filter -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: var(--space-2); color: var(--color-text-secondary);">POD</label>
+                                    <select id="podFilter" multiple size="1" 
+                                            style="width: 100%; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem;"
+                                            onchange="filterTable()">
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: var(--space-3);">
+                                <!-- Type Filter -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: var(--space-2); color: var(--color-text-secondary);">Initiative Type</label>
+                                    <select id="typeFilter" multiple size="1" 
+                                            style="width: 100%; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem;"
+                                            onchange="filterTable()">
+                                    </select>
+                                </div>
+                                
+                                <!-- Metric Filter -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: var(--space-2); color: var(--color-text-secondary);">Metric</label>
+                                    <select id="metricFilter" multiple size="1" 
+                                            style="width: 100%; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem;"
+                                            onchange="filterTable()">
+                                    </select>
+                                </div>
+                                
+                                <!-- P&L Filter -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: var(--space-2); color: var(--color-text-secondary);">P&L Line</label>
+                                    <select id="pnlFilter" multiple size="1" 
+                                            style="width: 100%; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem;"
+                                            onchange="filterTable()">
+                                    </select>
+                                </div>
+                                
+                                <!-- Status Filter -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: var(--space-2); color: var(--color-text-secondary);">Status</label>
+                                    <select id="statusFilter" multiple size="1" 
+                                            style="width: 100%; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem;"
+                                            onchange="filterTable()">
+                                        <option value="fully">Fully Approved</option>
+                                        <option value="partial">Partially Approved</option>
+                                        <option value="pending">Pending Review</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: var(--space-3); display: flex; justify-content: space-between; align-items: center;">
+                                <span id="filterCount" style="font-size: 0.875rem; color: var(--color-text-secondary);">Showing 0 of 0 initiatives</span>
+                                <button onclick="clearFilters()" style="padding: var(--space-2) var(--space-3); background: white; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem; cursor: pointer;">Clear Filters</button>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="initiatives-table-wrapper" style="overflow-y: scroll !important; max-height: 600px !important;">
+                            <table class="initiatives-table" id="initiativesTable">
+                                <thead id="tableHeader"></thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let MONTH_LABEL = {};
+    let PLANNING_MONTHS = [];
+    let HISTORICAL_MONTHS = [];
+    let ALL_CHART_MONTHS = [];
+    let activeCycle = null;
+
+    let countries = [];
+    let selectedCountry = null;
+    let initiatives = [];
+    let changedCells = new Map();
+    let chartInstance = null;
+    let chartType = 'outlook';
+    let walkData = null;
+    let walkCollapsed = {};
+
+    const COUNTRY_FLAGS = {
+        'Mexico': '🇲🇽',
+        'Colombia': '🇨🇴',
+        'Argentina': '🇦🇷',
+        'Peru': '🇵🇪',
+        'Chile': '🇨🇱',
+        'Brazil': '🇧🇷',
+        'Ecuador': '🇪🇨',
+        'Uruguay': '🇺🇾',
+        'Costa Rica': '🇨🇷'
+    };
+
+    function getCountryClass(countryName) {
+        const normalized = countryName.toLowerCase().replace(/\s+/g, '');
+        return `country-${normalized}`;
+    }
+
+    async function loadPlanningCycle() {
+        try {
+            const [cycleRes, monthsRes] = await Promise.all([
+                fetch('/api/planning-cycle/active'),
+                fetch('/api/planning-cycle/months')
+            ]);
+            
+            activeCycle = await cycleRes.json();
+            PLANNING_MONTHS = await monthsRes.json();
+            
+            // Generate 6 months of history before planning period
+            const startMonth = activeCycle.startMonth;
+            const [year, month] = startMonth.split('-').map(Number);
+            
+            HISTORICAL_MONTHS = [];
+            for (let i = 6; i > 0; i--) {
+                let histYear = year;
+                let histMonth = month - i;
+                
+                if (histMonth <= 0) {
+                    histMonth += 12;
+                    histYear -= 1;
+                }
+                
+                const monthStr = `${histYear}-${String(histMonth).padStart(2, '0')}`;
+                HISTORICAL_MONTHS.push(monthStr);
+            }
+            
+            // All months for charts (history + planning)
+            ALL_CHART_MONTHS = [...HISTORICAL_MONTHS, ...PLANNING_MONTHS];
+            
+            // Generate month labels
+            ALL_CHART_MONTHS.forEach(m => {
+                const [y, mo] = m.split('-');
+                const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                MONTH_LABEL[m] = monthNames[parseInt(mo) - 1];
+            });
+
+            // Update cycle info in header
+            document.getElementById('cycleInfo').textContent = activeCycle.cycleName;
+            
+        } catch (e) {
+            console.error('Error loading planning cycle', e);
+            document.getElementById('cycleInfo').textContent = 'Error loading cycle';
+        }
+    }
+
+    async function loadCountries() {
+        try {
+            const response = await fetch('/api/approval/countries');
+            countries = await response.json();
+            renderCountryPills();
+            
+            // Auto-select Mexico
+            const mexico = countries.find(c => c.name === 'Mexico');
+            if (mexico) {
+                const mexicoPill = document.querySelector('.pill.country-mexico');
+                if (mexicoPill) {
+                    selectCountry(mexico, mexicoPill);
+                }
+            }
+        } catch (error) {
+            console.error('Error loading countries:', error);
+        }
+    }
+
+    function renderCountryPills() {
+        const container = document.getElementById('countryPills');
+        container.innerHTML = '';
+        
+        countries.forEach(country => {
+            const pill = document.createElement('button');
+            pill.className = 'pill ' + getCountryClass(country.name);
+            const flag = COUNTRY_FLAGS[country.name] || '🌎';
+            pill.textContent = `${flag} ${country.name}`;
+            pill.onclick = (e) => selectCountry(country, e.target);
+            container.appendChild(pill);
+        });
+    }
+
+    async function selectCountry(country, pillElement) {
+        selectedCountry = country;
+        
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        pillElement.classList.add('active');
+        
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+        
+        await Promise.all([
+            loadInitiatives(),
+            loadWalkData()
+        ]);
+        
+        renderChart();
+    }
+
+    document.getElementById('chartTypeTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chart-tab');
+        if (!btn) return;
+        
+        document.querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        chartType = btn.dataset.chart;
+        document.getElementById('chartViewToggle').style.display = chartType === 'walk' ? 'flex' : 'none';
+        
+        renderChart();
+    });
+
+    function renderChart() {
+        const ctx = document.getElementById('mainChart');
+        
+        if (chartInstance) {
+            chartInstance.destroy();
+        }
+        
+        if (chartType === 'outlook') {
+            renderOutlookChart(ctx);
+        } else {
+            renderWalkChart(ctx);
+        }
+    }
+
+    function renderOutlookChart(ctx) {
+        const labels = ALL_CHART_MONTHS.map(m => MONTH_LABEL[m]);
+        
+        // Placeholder data with history + planning
+        const ccsData = ALL_CHART_MONTHS.map(() => Math.random() * 50000 + 80000);
+        const incrementalData = ALL_CHART_MONTHS.map((m, idx) => {
+            // Only show incremental in planning months
+            return idx >= HISTORICAL_MONTHS.length ? Math.random() * 20000 + 10000 : 0;
+        });
+        const yoyData = ALL_CHART_MONTHS.map(() => Math.random() * 70000 + 90000);
+        
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'CC&S Baseline (Placeholder)',
+                        data: ccsData,
+                        backgroundColor: 'rgba(209, 213, 219, 0.7)',
+                        borderColor: 'rgba(156, 163, 175, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Incremental Net (Approved)',
+                        data: incrementalData,
+                        backgroundColor: 'rgba(0, 217, 165, 0.7)',
+                        borderColor: 'rgba(0, 217, 165, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'YoY (Placeholder)',
+                        data: yoyData,
+                        type: 'line',
+                        borderColor: 'rgba(255, 92, 57, 1)',
+                        borderWidth: 2,
+                        fill: false,
+                        pointBackgroundColor: 'rgba(255, 92, 57, 1)',
+                        pointRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' },
+                    title: { 
+                        display: true, 
+                        text: `Outlook: 6 Months History + ${activeCycle.cycleName} (Placeholder Data)` 
+                    }
+                },
+                scales: {
+                    x: { 
+                        stacked: true,
+                        grid: {
+                            color: (context) => {
+                                // Different color for planning period
+                                return context.index >= HISTORICAL_MONTHS.length ? 'rgba(255, 92, 57, 0.1)' : 'rgba(0,0,0,0.05)';
+                            }
+                        }
+                    },
+                    y: { 
+                        stacked: true,
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderWalkChart(ctx) {
+        const isNet = document.getElementById('chartNetToggle').checked;
+        document.getElementById('lblChartGross').classList.toggle('active', !isNet);
+        document.getElementById('lblChartNet').classList.toggle('active', isNet);
+        
+        const labels = PLANNING_MONTHS.map(m => MONTH_LABEL[m]);
+        
+        const ccsData = PLANNING_MONTHS.map(() => Math.random() * 50000 + 80000);
+        const category1 = PLANNING_MONTHS.map(() => Math.random() * 10000);
+        const category2 = PLANNING_MONTHS.map(() => Math.random() * 8000);
+        const canib = PLANNING_MONTHS.map(() => -Math.random() * 5000);
+        
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'CC&S Baseline (Placeholder)',
+                        data: ccsData,
+                        backgroundColor: 'rgba(209, 213, 219, 0.7)'
+                    },
+                    {
+                        label: 'Turbo',
+                        data: category1,
+                        backgroundColor: 'rgba(13, 127, 255, 0.7)'
+                    },
+                    {
+                        label: 'Demand',
+                        data: category2,
+                        backgroundColor: 'rgba(0, 217, 165, 0.7)'
+                    },
+                    {
+                        label: 'Cannibalization',
+                        data: canib,
+                        backgroundColor: 'rgba(239, 68, 68, 0.7)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' },
+                    title: { display: true, text: isNet ? `Walk: Net Orders Cascade - ${activeCycle.cycleName} (Placeholder)` : `Walk: Gross Orders Cascade - ${activeCycle.cycleName} (Placeholder)` }
+                },
+                scales: {
+                    x: { stacked: true },
+                    y: { 
+                        stacked: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    async function loadInitiatives() {
+        if (!selectedCountry) return;
+        
+        try {
+            const response = await fetch(`/api/approval/initiatives?countryId=${selectedCountry.id}`);
+            initiatives = await response.json();
+            
+            changedCells.clear();
+            renderTable();
+            updateStats();
+        } catch (error) {
+            console.error('Error loading initiatives:', error);
+        }
+    }
+
+    async function loadWalkData() {
+        if (!selectedCountry) return;
+        
+        try {
+            const params = new URLSearchParams({
+                country: selectedCountry.name,
+                walkBy: 'category'
+            });
+            const response = await fetch(`/api/growth-walk?${params}`);
+            const data = await response.json();
+            
+            console.log('Walk data received:', data);
+            walkData = data;
+            renderWalk();
+        } catch (error) {
+            console.error('Error loading walk data:', error);
+            walkData = null;
+            renderWalk();
+        }
+    }
+
+    function renderWalk() {
+        const container = document.getElementById('walkTableContainer');
+        
+        if (!walkData || !walkData.leverCategories || walkData.leverCategories.length === 0) {
+            container.innerHTML = '<p class="text-secondary" style="padding: var(--space-8); text-align: center;">No walk data available for this country</p>';
+            return;
+        }
+        
+        const isNet = document.getElementById('walkViewToggle').checked;
+        document.getElementById('lblWalkGross').classList.toggle('active', !isNet);
+        document.getElementById('lblWalkNet').classList.toggle('active', isNet);
+        
+        const months = walkData.months || PLANNING_MONTHS;
+        let h = '<table class="walk-table"><thead><tr>';
+        h += '<th>Initiative</th>';
+        months.forEach(m => h += `<th>${MONTH_LABEL[m] || m}</th>`);
+        h += `<th>${activeCycle.cycleName}</th></tr></thead><tbody>`;
+        
+        // Track totals for footer
+        let totalMonths = {};
+        let totalCanibMonths = {};
+        months.forEach(m => {
+            totalMonths[m] = 0;
+            totalCanibMonths[m] = 0;
+        });
+        let totalQuarter = 0;
+        let totalCanibQuarter = 0;
+        
+        walkData.leverCategories.forEach(lever => {
+            const lk = 'L|' + lever.name;
+            const lCollapsed = walkCollapsed[lk];
+            
+            // Calculate totals for lever
+            let leverMonths = {};
+            months.forEach(m => leverMonths[m] = 0);
+            let leverTotal = 0;
+            
+            if (lever.initiativeTypes) {
+                lever.initiativeTypes.forEach(type => {
+                    if (type.initiatives) {
+                        type.initiatives.forEach(init => {
+                            months.forEach(m => {
+                                const val = isNet ? (init.netByMonth?.[m] || 0) : (init.grossByMonth?.[m] || 0);
+                                leverMonths[m] += val;
+                            });
+                            leverTotal += isNet ? (init.netQuarterTotal || 0) : (init.grossQuarterTotal || 0);
+                        });
+                    }
+                });
+            }
+            
+            // Add to overall totals
+            months.forEach(m => totalMonths[m] += leverMonths[m]);
+            totalQuarter += leverTotal;
+            
+            h += `<tr class="row-lever${lCollapsed ? ' collapsed-row' : ''}" onclick="toggleWalkRow('${lk.replace(/'/g, "\\'")}')">`;
+            h += `<td><span class="chevron">▼</span>${lever.name}</td>`;
+            months.forEach(m => {
+                const val = leverMonths[m];
+                h += `<td>${val !== 0 ? Math.round(val).toLocaleString() : '—'}</td>`;
+            });
+            h += `<td>${leverTotal !== 0 ? Math.round(leverTotal).toLocaleString() : '—'}</td></tr>`;
+            
+            if (!lCollapsed && lever.initiativeTypes) {
+                lever.initiativeTypes.forEach(type => {
+                    const tk = lk + '|T|' + type.name;
+                    const tCollapsed = walkCollapsed[tk];
+                    
+                    // Calculate totals for type
+                    let typeMonths = {};
+                    months.forEach(m => typeMonths[m] = 0);
+                    let typeTotal = 0;
+                    
+                    if (type.initiatives) {
+                        type.initiatives.forEach(init => {
+                            months.forEach(m => {
+                                const val = isNet ? (init.netByMonth?.[m] || 0) : (init.grossByMonth?.[m] || 0);
+                                typeMonths[m] += val;
+                            });
+                            typeTotal += isNet ? (init.netQuarterTotal || 0) : (init.grossQuarterTotal || 0);
+                        });
+                    }
+                    
+                    h += `<tr class="row-type${tCollapsed ? ' collapsed-row' : ''}" onclick="toggleWalkRow('${tk.replace(/'/g, "\\'")}')">`;
+                    h += `<td class="indent-1"><span class="chevron">▼</span>${type.name}</td>`;
+                    months.forEach(m => {
+                        const val = typeMonths[m];
+                        h += `<td>${val !== 0 ? Math.round(val).toLocaleString() : '—'}</td>`;
+                    });
+                    h += `<td>${typeTotal !== 0 ? Math.round(typeTotal).toLocaleString() : '—'}</td></tr>`;
+                    
+                    // Show initiatives if type is expanded
+                    if (!tCollapsed && type.initiatives) {
+                        type.initiatives.forEach(init => {
+                            h += `<tr class="row-initiative"><td class="indent-2">${init.name}</td>`;
+                            months.forEach(m => {
+                                const val = isNet ? (init.netByMonth?.[m] || 0) : (init.grossByMonth?.[m] || 0);
+                                h += `<td>${val !== 0 ? Math.round(val).toLocaleString() : '—'}</td>`;
+                            });
+                            const initTotal = isNet ? (init.netQuarterTotal || 0) : (init.grossQuarterTotal || 0);
+                            h += `<td>${initTotal !== 0 ? Math.round(initTotal).toLocaleString() : '—'}</td></tr>`;
+                        });
+                    }
+                });
+            }
+        });
+        
+        // Add totals footer
+        h += '<tr class="row-total"><td><strong>Total Gross Orders</strong></td>';
+        months.forEach(m => {
+            const grossVal = walkData.totalGrossByMonth?.[m] || 0;
+            h += `<td><strong>${grossVal !== 0 ? Math.round(grossVal).toLocaleString() : '—'}</strong></td>`;
+            totalCanibMonths[m] = grossVal - (walkData.totalNetByMonth?.[m] || 0);
+        });
+        h += `<td><strong>${walkData.totalGrossQuarter ? Math.round(walkData.totalGrossQuarter).toLocaleString() : '—'}</strong></td></tr>`;
+        
+        h += '<tr class="row-canib"><td><strong>Cannibalization</strong></td>';
+        months.forEach(m => {
+            const canibVal = totalCanibMonths[m];
+            h += `<td><strong>${canibVal !== 0 ? Math.round(canibVal).toLocaleString() : '—'}</strong></td>`;
+        });
+        totalCanibQuarter = (walkData.totalGrossQuarter || 0) - (walkData.totalNetQuarter || 0);
+        h += `<td><strong>${totalCanibQuarter !== 0 ? Math.round(totalCanibQuarter).toLocaleString() : '—'}</strong></td></tr>`;
+        
+        h += '<tr class="row-total-net"><td><strong>Total Net Orders</strong></td>';
+        months.forEach(m => {
+            const netVal = walkData.totalNetByMonth?.[m] || 0;
+            h += `<td><strong>${netVal !== 0 ? Math.round(netVal).toLocaleString() : '—'}</strong></td>`;
+        });
+        h += `<td><strong>${walkData.totalNetQuarter ? Math.round(walkData.totalNetQuarter).toLocaleString() : '—'}</strong></td></tr>`;
+        
+        h += '</tbody></table>';
+        container.innerHTML = h;
+    }
+
+    function toggleWalkRow(key) {
+        walkCollapsed[key] = !walkCollapsed[key];
+        renderWalk();
+    }
+
+    // Global filter state
+    let filteredInitiatives = [];
+    let sortColumn = null;
+    let sortDirection = 'asc';
+
+    // Initiative status helper
+    function getInitiativeStatus(init) {
+        const monthlyData = init.monthlyData || {};
+        let fullyApproved = true;
+        let hasAnyApproval = false;
+        
+        PLANNING_MONTHS.forEach(m => {
+            const data = monthlyData[m] || {};
+            const apprPct = data.approvalPct;
+            
+            if (apprPct === undefined || apprPct === null || apprPct === 0) {
+                fullyApproved = false;
+            } else {
+                hasAnyApproval = true;
+                if (apprPct < 100) {
+                    fullyApproved = false;
+                }
+            }
+        });
+        
+        if (fullyApproved && hasAnyApproval) return 'fully';
+        if (hasAnyApproval) return 'partial';
+        return 'pending';
+    }
+
+    // Populate filters
+    function populateFilters() {
+        const categories = [...new Set(initiatives.map(i => i.initiativeCategory?.name).filter(Boolean))].sort();
+        const pods = [...new Set(initiatives.map(i => i.pod?.name).filter(Boolean))].sort();
+        const types = [...new Set(initiatives.map(i => i.initiativeType?.name).filter(Boolean))].sort();
+        const metrics = [...new Set(initiatives.map(i => i.metric?.name).filter(Boolean))].sort();
+        const pnls = [...new Set(initiatives.map(i => i.pnLLine?.name).filter(Boolean))].sort();
+        
+        const categoryFilter = document.getElementById('categoryFilter');
+        const podFilter = document.getElementById('podFilter');
+        const typeFilter = document.getElementById('typeFilter');
+        const metricFilter = document.getElementById('metricFilter');
+        const pnlFilter = document.getElementById('pnlFilter');
+        
+        categoryFilter.innerHTML = '<option value="">All Categories</option>' + categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        podFilter.innerHTML = '<option value="">All PODs</option>' + pods.map(p => `<option value="${p}">${p}</option>`).join('');
+        typeFilter.innerHTML = '<option value="">All Types</option>' + types.map(t => `<option value="${t}">${t}</option>`).join('');
+        metricFilter.innerHTML = '<option value="">All Metrics</option>' + metrics.map(m => `<option value="${m}">${m}</option>`).join('');
+        pnlFilter.innerHTML = '<option value="">All P&L Lines</option>' + pnls.map(p => `<option value="${p}">${p}</option>`).join('');
+    }
+
+    // Filter table
+    function filterTable() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const categoryVal = document.getElementById('categoryFilter').value;
+        const podVal = document.getElementById('podFilter').value;
+        const typeVal = document.getElementById('typeFilter').value;
+        const metricVal = document.getElementById('metricFilter').value;
+        const pnlVal = document.getElementById('pnlFilter').value;
+        const statusVal = document.getElementById('statusFilter').value;
+        
+        filteredInitiatives = initiatives.filter(init => {
+            if (searchTerm && !init.name.toLowerCase().includes(searchTerm)) return false;
+            if (categoryVal && init.initiativeCategory?.name !== categoryVal) return false;
+            if (podVal && init.pod?.name !== podVal) return false;
+            if (typeVal && init.initiativeType?.name !== typeVal) return false;
+            if (metricVal && init.metric?.name !== metricVal) return false;
+            if (pnlVal && init.pnLLine?.name !== pnlVal) return false;
+            if (statusVal && getInitiativeStatus(init) !== statusVal) return false;
+            return true;
+        });
+        
+        document.getElementById('filterCount').textContent = `Showing ${filteredInitiatives.length} of ${initiatives.length} initiatives`;
+        renderTableRows();
+    }
+
+    // Clear filters
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('categoryFilter').value = '';
+        document.getElementById('podFilter').value = '';
+        document.getElementById('typeFilter').value = '';
+        document.getElementById('metricFilter').value = '';
+        document.getElementById('pnlFilter').value = '';
+        document.getElementById('statusFilter').value = '';
+        filterTable();
+    }
+
+    // Sort table
+    function sortTable(column) {
+        if (sortColumn === column) {
+            sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            sortColumn = column;
+            sortDirection = 'asc';
+        }
+        
+        filteredInitiatives.sort((a, b) => {
+            let aVal, bVal;
+            
+            switch(column) {
+                case 'name': aVal = a.name; bVal = b.name; break;
+                case 'category': aVal = a.initiativeCategory?.name || ''; bVal = b.initiativeCategory?.name || ''; break;
+                case 'pod': aVal = a.pod?.name || ''; bVal = b.pod?.name || ''; break;
+                case 'type': aVal = a.initiativeType?.name || ''; bVal = b.initiativeType?.name || ''; break;
+                case 'metric': aVal = a.metric?.name || ''; bVal = b.metric?.name || ''; break;
+                case 'pnl': aVal = a.pnLLine?.name || ''; bVal = b.pnLLine?.name || ''; break;
+                case 'status': aVal = getInitiativeStatus(a); bVal = getInitiativeStatus(b); break;
+                default: return 0;
+            }
+            
+            if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+            if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+            return 0;
+        });
+        
+        renderTableRows();
+    }
+
+    function renderTable() {
+        const thead = document.getElementById('tableHeader');
+        
+        let headerRow1 = '<tr>';
+        headerRow1 += '<th rowspan="2" class="info-col sortable" onclick="sortTable(\'category\')">Category <span class="sort-icon">⇅</span></th>';
+        headerRow1 += '<th rowspan="2" class="info-col sortable" onclick="sortTable(\'pod\')">POD <span class="sort-icon">⇅</span></th>';
+        headerRow1 += '<th rowspan="2" class="info-col sortable" onclick="sortTable(\'type\')">Initiative Type <span class="sort-icon">⇅</span></th>';
+        headerRow1 += '<th rowspan="2" class="info-col sortable" onclick="sortTable(\'name\')">Initiative <span class="sort-icon">⇅</span></th>';
+        headerRow1 += '<th rowspan="2" class="info-col sortable" onclick="sortTable(\'metric\')">Metric <span class="sort-icon">⇅</span></th>';
+        headerRow1 += '<th rowspan="2" class="info-col sortable" onclick="sortTable(\'pnl\')">P&L Line <span class="sort-icon">⇅</span></th>';
+        headerRow1 += '<th rowspan="2" class="info-col sortable" onclick="sortTable(\'status\')">Status <span class="sort-icon">⇅</span></th>';
+        
+        let headerRow2 = '<tr>';
+        
+        PLANNING_MONTHS.forEach(m => {
+            headerRow1 += `<th colspan="3" class="month-header">${MONTH_LABEL[m]}</th>`;
+            headerRow2 += '<th class="month-sub">Inv Req</th>';
+            headerRow2 += '<th class="month-sub">Ord Req</th>';
+            headerRow2 += '<th class="month-sub">Appr %</th>';
+        });
+        
+        headerRow1 += '</tr>';
+        headerRow2 += '</tr>';
+        
+        thead.innerHTML = headerRow1 + headerRow2;
+        
+        populateFilters();
+        filteredInitiatives = [...initiatives];
+        
+        // Sort pending first
+        filteredInitiatives.sort((a, b) => {
+            const aStatus = getInitiativeStatus(a);
+            const bStatus = getInitiativeStatus(b);
+            if (aStatus === 'pending' && bStatus !== 'pending') return -1;
+            if (aStatus !== 'pending' && bStatus === 'pending') return 1;
+            return 0;
+        });
+        
+        renderTableRows();
+        
+        document.getElementById('filterCount').textContent = `Showing ${filteredInitiatives.length} of ${initiatives.length} initiatives`;
+        
+        const wrapper = document.querySelector('.initiatives-table-wrapper');
+        if (wrapper) wrapper.style.cssText = 'overflow-y: scroll !important; max-height: 600px !important;';
+    }
+
+    function renderTableRows() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        
+        filteredInitiatives.forEach(init => {
+            const status = getInitiativeStatus(init);
+            const tr = document.createElement('tr');
+            tr.id = `row-${init.id}`;
+            
+            if (status === 'pending') {
+                tr.style.borderLeft = '4px solid #FF6B00';
+            }
+            
+            // Category pill
+            let html = `<td class="info-col"><span class="pill pill-category">${init.initiativeCategory?.name || '—'}</span></td>`;
+            
+            // POD pill
+            html += `<td class="info-col"><span class="pill pill-pod">${init.pod?.name || '—'}</span></td>`;
+            
+            // Type pill with colors
+            const typeName = init.initiativeType?.name || '—';
+            let typeClass = 'pill-type-default';
+            if (typeName === 'Investments') typeClass = 'pill-type-investment';
+            else if (typeName === 'Organic') typeClass = 'pill-type-organic';
+            else if (typeName === 'Product') typeClass = 'pill-type-product';
+            html += `<td class="info-col"><span class="pill ${typeClass}">${typeName}</span></td>`;
+            
+            // Initiative name (highlighted)
+            html += `<td class="info-col"><strong style="color: var(--color-text-primary); font-weight: 600;">${init.name || 'N/A'}</strong></td>`;
+            
+            // Metric pill (gray)
+            html += `<td class="info-col"><span class="pill pill-gray">${init.metric?.name || '—'}</span></td>`;
+            
+            // P&L pill (gray)
+            html += `<td class="info-col"><span class="pill pill-gray">${init.pnLLine?.name || '—'}</span></td>`;
+            
+            // Status pill
+            let statusPill = '';
+            if (status === 'fully') statusPill = '<span class="pill pill-status-fully">Fully Approved</span>';
+            else if (status === 'partial') statusPill = '<span class="pill pill-status-partial">Partially Approved</span>';
+            else statusPill = '<span class="pill pill-status-pending">Pending Review</span>';
+            html += `<td class="info-col">${statusPill}</td>`;
+            
+            const monthlyData = init.monthlyData || {};
+            
+            PLANNING_MONTHS.forEach(m => {
+                const data = monthlyData[m] || {};
+                const invReq = data.investmentRequested || 0;
+                const ordReq = data.ordersRequested || 0;
+                const apprPct = data.approvalPct;
+                
+                html += `<td>$${Math.round(invReq).toLocaleString()}</td>`;
+                html += `<td>${Math.round(ordReq).toLocaleString()}</td>`;  
+                html += `<td class="approval-cell">
+                    <input type="number" 
+                           value="${apprPct !== undefined && apprPct !== null ? apprPct : ''}"
+                           placeholder="—"
+                           min="0" max="100" step="1"
+                           data-init-id="${init.id}"
+                           data-month="${m}"
+                           class="approval-input"
+                           onchange="markChanged(this)"
+                           onfocus="this.parentElement.classList.add('editing-cell')"
+                           onblur="this.parentElement.classList.remove('editing-cell')">
+                </td>`;
+            });
+            
+            tr.innerHTML = html;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function markChanged(input) {
+        const initId = input.dataset.initId;
+        const month = input.dataset.month;
+        const key = `${initId}-${month}`;
+        const newValue = parseFloat(input.value);
+        
+        changedCells.set(key, { initId, month, approvalPct: newValue });
+    }
+
+    async function saveAllChanges() {
+        if (changedCells.size === 0) {
+            alert('No changes to save');
+            return;
+        }
+
+        alert('Save functionality requires MonthlyProjection IDs. Backend integration needed.');
+        showSuccess();
+    }
+
+    async function approveAll() {
+        if (!confirm('This will set approval to 100% for ALL months of ALL initiatives. Continue?')) {
+            return;
+        }
+
+        document.querySelectorAll('.initiatives-table input[type="number"]').forEach(input => {
+            input.value = 100;
+            markChanged(input);
+        });
+
+        alert('All approval percentages set to 100%. Click "Save All Changes" to persist.');
+    }
+
+    function updateStats() {
+        const total = initiatives.length;
+        const reviewed = initiatives.filter(i => i.status === 'REVIEWED' || i.status === 'APPROVED').length;
+        const pending = total - reviewed;
+        
+        let invRequested = 0;
+        let invApproved = 0;
+        let ordersRequested = 0;
+        let ordersApproved = 0;
+        
+        initiatives.forEach(init => {
+            const monthlyData = init.monthlyData || {};
+            PLANNING_MONTHS.forEach(m => {
+                const data = monthlyData[m] || {};
+                invRequested += data.investmentRequested || 0;
+                invApproved += data.investmentApproved || 0;
+                ordersRequested += data.ordersRequested || 0;
+                ordersApproved += data.ordersApproved || 0;
+            });
+        });
+        
+        const statsHTML = `
+            <div class="stat-card-compact coral">
+                <div class="stat-label-compact">Total Initiatives</div>
+                <div class="stat-value-compact">${total}</div>
+            </div>
+            <div class="stat-card-compact mint">
+                <div class="stat-label-compact">Initiatives Reviewed</div>
+                <div class="stat-value-compact">${reviewed}</div>
+            </div>
+            <div class="stat-card-compact blue">
+                <div class="stat-label-compact">Initiatives Pending Review</div>
+                <div class="stat-value-compact">${pending}</div>
+            </div>
+            <div class="stat-card-compact coral">
+                <div class="stat-label-compact">Total Investment Requested</div>
+                <div class="stat-value-compact">$${Math.round(invRequested).toLocaleString()}</div>
+            </div>
+            <div class="stat-card-compact mint">
+                <div class="stat-label-compact">Total Investment Approved</div>
+                <div class="stat-value-compact">$${Math.round(invApproved).toLocaleString()}</div>
+            </div>
+            <div class="stat-card-compact coral">
+                <div class="stat-label-compact">Total Incremental Orders Proposed</div>
+                <div class="stat-value-compact">${Math.round(ordersRequested).toLocaleString()}</div>
+            </div>
+            <div class="stat-card-compact mint">
+                <div class="stat-label-compact">Total Incremental Orders Approved</div>
+                <div class="stat-value-compact">${Math.round(ordersApproved).toLocaleString()}</div>
+            </div>
+        `;
+        
+        document.getElementById('statsContainer').innerHTML = statsHTML;
+    }
+
+    function toggleSection(sectionId) {
+        document.getElementById(sectionId).classList.toggle('collapsed');
+    }
+
+    function showSuccess() {
+        const alert = document.getElementById('successAlert');
+        alert.style.display = 'block';
+        setTimeout(() => { alert.style.display = 'none'; }, 3000);
+    }
+
+    // Initialize
+    (async () => {
+        await loadPlanningCycle();
+        await loadCountries();
+    })();
+</script>
+</body>
+</html>

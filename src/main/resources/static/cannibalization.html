@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cannibalization - Rappi Planning</title>
+    <link rel="stylesheet" href="rappi-design-system.css">
+    <style>
+        body { margin: 0; display: flex; }
+        
+        .matrix-container {
+            overflow-x: auto;
+            margin-top: var(--space-6);
+        }
+        
+        .canib-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--text-sm);
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .canib-matrix thead th {
+            background: var(--rappi-navy);
+            color: var(--white);
+            padding: var(--space-3);
+            text-align: center;
+            font-weight: var(--font-semibold);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            font-size: var(--text-sm);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .canib-matrix thead th:first-child {
+            text-align: left;
+            min-width: 200px;
+            position: sticky;
+            left: 0;
+            z-index: 20;
+        }
+        
+        .canib-matrix .country-header {
+            background: #0F1628;
+            font-size: var(--text-base);
+            font-weight: var(--font-bold);
+        }
+        
+        .canib-matrix .vertical-header {
+            background: var(--rappi-navy);
+            font-size: var(--text-xs);
+            font-weight: var(--font-medium);
+            color: var(--gray-300);
+        }
+        
+        .canib-matrix tbody td {
+            padding: var(--space-2);
+            text-align: center;
+            border-right: 1px solid var(--gray-100);
+            border-bottom: 1px solid var(--gray-100);
+        }
+        
+        .canib-matrix tbody td:first-child {
+            text-align: left;
+            font-weight: var(--font-medium);
+            color: var(--gray-900);
+            background: var(--gray-50);
+            position: sticky;
+            left: 0;
+            border-right: 1px solid var(--gray-200);
+        }
+        
+        .canib-matrix tbody tr:hover td {
+            background: var(--rappi-orange-light);
+        }
+        
+        .canib-matrix tbody tr:hover td:first-child {
+            background: var(--gray-100);
+        }
+        
+        .canib-matrix input[type="number"] {
+            width: 80px;
+            padding: var(--space-1) var(--space-2);
+            text-align: center;
+            border: 1px solid var(--gray-border);
+            border-radius: var(--radius-sm);
+            font-size: var(--text-sm);
+        }
+        
+        .canib-matrix input[type="number"]:focus {
+            outline: none;
+            border-color: var(--rappi-coral);
+            box-shadow: 0 0 0 3px rgba(255, 92, 57, 0.1);
+        }
+        
+        .add-rule-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr) auto;
+            gap: var(--space-4);
+            align-items: end;
+            padding: var(--space-5);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-6);
+        }
+        
+        .editing-cell {
+            background: var(--rappi-coral-light) !important;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">Growth Walk</div>
+        <div class="sidebar-subtitle">Rappi Planning Tools</div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">📊 Growth Walk</a>
+        <a href="config.html" class="nav-item">⚙️ Configuration</a>
+        <a href="cannibalization.html" class="nav-item active">🔄 Cannibalization</a>
+        <a href="approval.html" class="nav-item">✅ Approval</a>
+    </nav>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="page-title">Cannibalization Rules</div>
+        <div class="page-meta">Metrics × Countries × Verticals</div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Success Alert -->
+        <div class="alert alert-success" id="successAlert" style="display: none;">
+            <div class="alert-title">Success!</div>
+            Cannibalization rules updated successfully.
+        </div>
+
+        <!-- Add New Rule Form -->
+        <div class="card">
+            <h3 class="font-semibold text-lg mb-4" style="color: var(--rappi-coral);">Add New Rule</h3>
+            <div class="add-rule-form">
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label">Country</label>
+                    <select id="newCountry" class="form-select"></select>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label">Vertical</label>
+                    <select id="newVertical" class="form-select"></select>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label">Metric</label>
+                    <select id="newMetric" class="form-select"></select>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label">Cannibalization %</label>
+                    <input type="number" id="newPct" min="0" max="100" step="0.1" placeholder="0.0" class="form-input">
+                </div>
+                <div>
+                    <button class="btn btn-success" onclick="addRule()">+ Add Rule</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matrix -->
+        <div class="card">
+            <h3 class="font-semibold text-lg mb-4">Cannibalization Matrix</h3>
+            <p class="text-sm text-secondary mb-6">Matrix shows cannibalization % by Metric (rows) × Country × Vertical (columns)</p>
+            
+            <div class="matrix-container">
+                <table class="canib-matrix" id="matrixTable">
+                    <thead>
+                        <tr id="countryRow"></tr>
+                        <tr id="verticalRow"></tr>
+                    </thead>
+                    <tbody id="matrixBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let data = {};
+    let matrixData = {}; // Stores rules by metric-country-vertical key
+
+    async function loadData() {
+        try {
+            const response = await fetch('/api/cannibalization/all');
+            data = await response.json();
+            
+            populateDropdowns();
+            buildMatrix();
+        } catch (error) {
+            console.error('Error loading data:', error);
+        }
+    }
+
+    function populateDropdowns() {
+        const countrySelect = document.getElementById('newCountry');
+        const verticalSelect = document.getElementById('newVertical');
+        const metricSelect = document.getElementById('newMetric');
+        
+        countrySelect.innerHTML = '<option value="">Select Country</option>';
+        verticalSelect.innerHTML = '<option value="">Select Vertical</option>';
+        metricSelect.innerHTML = '<option value="">Select Metric</option>';
+        
+        data.countries.forEach(c => {
+            countrySelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+        });
+        
+        data.verticals.forEach(v => {
+            verticalSelect.innerHTML += `<option value="${v.id}">${v.name}</option>`;
+        });
+        
+        data.metrics.forEach(m => {
+            metricSelect.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+        });
+    }
+
+    function buildMatrix() {
+        // Organize rules by key
+        matrixData = {};
+        data.rules.forEach(rule => {
+            const key = `${rule.metric.id}-${rule.country.id}-${rule.vertical.id}`;
+            matrixData[key] = rule;
+        });
+
+        // Build header rows
+        const countryRow = document.getElementById('countryRow');
+        const verticalRow = document.getElementById('verticalRow');
+        
+        countryRow.innerHTML = '<th>Metric</th>';
+        verticalRow.innerHTML = '<th></th>';
+        
+        data.countries.forEach(country => {
+            countryRow.innerHTML += `<th colspan="${data.verticals.length}" class="country-header">${country.name}</th>`;
+            data.verticals.forEach(vertical => {
+                verticalRow.innerHTML += `<th class="vertical-header">${vertical.name}</th>`;
+            });
+        });
+
+        // Build body rows
+        const tbody = document.getElementById('matrixBody');
+        tbody.innerHTML = '';
+        
+        data.metrics.forEach(metric => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${metric.name}</td>`;
+            
+            data.countries.forEach(country => {
+                data.verticals.forEach(vertical => {
+                    const key = `${metric.id}-${country.id}-${vertical.id}`;
+                    const rule = matrixData[key];
+                    const value = rule ? rule.cannibalizationPct : 0;
+                    const ruleId = rule ? rule.id : null;
+                    
+                    const td = document.createElement('td');
+                    td.innerHTML = `
+                        <input type="number" 
+                               value="${value}" 
+                               min="0" 
+                               max="100" 
+                               step="0.1"
+                               data-metric="${metric.id}"
+                               data-country="${country.id}"
+                               data-vertical="${vertical.id}"
+                               data-rule-id="${ruleId}"
+                               onchange="updateCell(this)"
+                               onfocus="this.parentElement.classList.add('editing-cell')"
+                               onblur="this.parentElement.classList.remove('editing-cell')">
+                    `;
+                    tr.appendChild(td);
+                });
+            });
+            
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function updateCell(input) {
+        const metricId = input.dataset.metric;
+        const countryId = input.dataset.country;
+        const verticalId = input.dataset.vertical;
+        const ruleId = input.dataset.ruleId;
+        const pct = parseFloat(input.value) || 0;
+        
+        try {
+            if (ruleId && ruleId !== 'null') {
+                // Update existing rule
+                await fetch(`/api/cannibalization/${ruleId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cannibalizationPct: pct })
+                });
+            } else {
+                // Create new rule
+                const response = await fetch('/api/cannibalization', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        countryId: countryId,
+                        verticalId: verticalId,
+                        metricId: metricId,
+                        cannibalizationPct: pct
+                    })
+                });
+                
+                const newRule = await response.json();
+                input.dataset.ruleId = newRule.id;
+            }
+            
+            showSuccess();
+        } catch (error) {
+            alert('Error updating: ' + error.message);
+        }
+    }
+
+    async function addRule() {
+        const countryId = document.getElementById('newCountry').value;
+        const verticalId = document.getElementById('newVertical').value;
+        const metricId = document.getElementById('newMetric').value;
+        const pct = parseFloat(document.getElementById('newPct').value) || 0;
+        
+        if (!countryId || !verticalId || !metricId) {
+            alert('Please fill all fields');
+            return;
+        }
+        
+        try {
+            await fetch('/api/cannibalization', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    countryId: countryId,
+                    verticalId: verticalId,
+                    metricId: metricId,
+                    cannibalizationPct: pct
+                })
+            });
+            
+            showSuccess();
+            document.getElementById('newCountry').value = '';
+            document.getElementById('newVertical').value = '';
+            document.getElementById('newMetric').value = '';
+            document.getElementById('newPct').value = '';
+            loadData();
+        } catch (error) {
+            alert('Error adding rule: ' + error.message);
+        }
+    }
+
+    function showSuccess() {
+        const alert = document.getElementById('successAlert');
+        alert.style.display = 'block';
+        setTimeout(() => { alert.style.display = 'none'; }, 3000);
+    }
+
+    loadData();
+</script>
+</body>
+</html>

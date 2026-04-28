@@ -1,0 +1,171 @@
+package com.example.demo.service;
+
+import com.example.demo.model.*;
+import com.example.demo.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+public class GrowthWalkService {
+
+    @Autowired
+    private InitiativeRepository initiativeRepository;
+
+    @Autowired
+    private MonthlyProjectionRepository monthlyProjectionRepository;
+
+    public Map<String, Object> buildGrowthWalk(String quarter, String country, String walkBy) {
+        return getGrowthWalkData(quarter, country, walkBy);
+    }
+
+    public Map<String, Object> getGrowthWalkData(String quarter, String country, String walkBy) {
+        List<String> months = getMonthsForQuarter(quarter);
+        
+        List<Initiative> initiatives;
+        if (country != null && !country.isEmpty()) {
+            Country countryObj = new Country();
+            countryObj.setName(country);
+            initiatives = initiativeRepository.findByCountry(countryObj);
+        } else {
+            initiatives = initiativeRepository.findAll();
+        }
+
+        Map<String, Map<String, Object>> groupedData = new HashMap<>();
+
+        for (Initiative init : initiatives) {
+            String groupKey = walkBy.equals("pod") 
+                ? (init.getPod() != null ? init.getPod().getName() : "Unknown")
+                : (init.getInitiativeCategory() != null ? init.getInitiativeCategory().getName() : "Unknown");
+
+            if (!groupedData.containsKey(groupKey)) {
+                Map<String, Object> group = new HashMap<>();
+                group.put("name", groupKey);
+                group.put("types", new HashMap<String, Map<String, Object>>());
+                groupedData.put(groupKey, group);
+            }
+
+            Map<String, Map<String, Object>> types = 
+                (Map<String, Map<String, Object>>) groupedData.get(groupKey).get("types");
+
+            String typeKey = init.getInitiativeType() != null 
+                ? init.getInitiativeType().getName() 
+                : "Unknown";
+
+            if (!types.containsKey(typeKey)) {
+                Map<String, Object> type = new HashMap<>();
+                type.put("name", typeKey);
+                type.put("initiatives", new ArrayList<Map<String, Object>>());
+                types.put(typeKey, type);
+            }
+
+            List<Map<String, Object>> initiativesList = 
+                (List<Map<String, Object>>) types.get(typeKey).get("initiatives");
+
+            Map<String, Object> initiativeData = new HashMap<>();
+            initiativeData.put("name", init.getName());
+
+            List<MonthlyProjection> projections = monthlyProjectionRepository.findByInitiative(init);
+            Map<String, Double> grossByMonth = new HashMap<>();
+            Map<String, Double> netByMonth = new HashMap<>();
+
+            double grossQuarterTotal = 0.0;
+            double netQuarterTotal = 0.0;
+
+            for (MonthlyProjection proj : projections) {
+                if (months.contains(proj.getMonthYear())) {
+                    double gross = proj.getApprovedOrders() != null ? proj.getApprovedOrders() : 0.0;
+                    double net = proj.getApprovedNetOrders() != null ? proj.getApprovedNetOrders() : 0.0;
+
+                    grossByMonth.put(proj.getMonthYear(), gross);
+                    netByMonth.put(proj.getMonthYear(), net);
+
+                    grossQuarterTotal += gross;
+                    netQuarterTotal += net;
+                }
+            }
+
+            initiativeData.put("grossByMonth", grossByMonth);
+            initiativeData.put("netByMonth", netByMonth);
+            initiativeData.put("grossQuarterTotal", grossQuarterTotal);
+            initiativeData.put("netQuarterTotal", netQuarterTotal);
+
+            initiativesList.add(initiativeData);
+        }
+
+        List<Map<String, Object>> leverCategories = groupedData.values().stream()
+            .map(group -> {
+                Map<String, Object> lever = new HashMap<>();
+                lever.put("name", group.get("name"));
+
+                Map<String, Map<String, Object>> typesMap = 
+                    (Map<String, Map<String, Object>>) group.get("types");
+
+                List<Map<String, Object>> initiativeTypes = typesMap.values().stream()
+                    .collect(Collectors.toList());
+
+                lever.put("initiativeTypes", initiativeTypes);
+                return lever;
+            })
+            .collect(Collectors.toList());
+
+        Map<String, Double> totalGrossByMonth = new HashMap<>();
+        Map<String, Double> totalNetByMonth = new HashMap<>();
+        Map<String, Double> canibByMonth = new HashMap<>();
+
+        double totalGrossQuarter = 0.0;
+        double totalNetQuarter = 0.0;
+        double canibQuarter = 0.0;
+
+        for (String month : months) {
+            totalGrossByMonth.put(month, 0.0);
+            totalNetByMonth.put(month, 0.0);
+            canibByMonth.put(month, 0.0);
+        }
+
+        for (Initiative init : initiatives) {
+            List<MonthlyProjection> projections = monthlyProjectionRepository.findByInitiative(init);
+            for (MonthlyProjection proj : projections) {
+                if (months.contains(proj.getMonthYear())) {
+                    String month = proj.getMonthYear();
+                    double gross = proj.getApprovedOrders() != null ? proj.getApprovedOrders() : 0.0;
+                    double net = proj.getApprovedNetOrders() != null ? proj.getApprovedNetOrders() : 0.0;
+                    double canib = gross - net;
+
+                    totalGrossByMonth.put(month, totalGrossByMonth.get(month) + gross);
+                    totalNetByMonth.put(month, totalNetByMonth.get(month) + net);
+                    canibByMonth.put(month, canibByMonth.get(month) + canib);
+
+                    totalGrossQuarter += gross;
+                    totalNetQuarter += net;
+                    canibQuarter += canib;
+                }
+            }
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("months", months);
+        result.put("quarterLabel", quarter);
+        result.put("leverCategories", leverCategories);
+        result.put("totalGrossByMonth", totalGrossByMonth);
+        result.put("totalNetByMonth", totalNetByMonth);
+        result.put("canibByMonth", canibByMonth);
+        result.put("totalGrossQuarter", totalGrossQuarter);
+        result.put("totalNetQuarter", totalNetQuarter);
+        result.put("canibQuarter", canibQuarter);
+
+        return result;
+    }
+
+    private List<String> getMonthsForQuarter(String quarter) {
+        switch (quarter) {
+            case "Q1": return List.of("2025-01", "2025-02", "2025-03");
+            case "Q2": return List.of("2025-04", "2025-05", "2025-06");
+            case "Q3": return List.of("2025-07", "2025-08", "2025-09");
+            case "Q4": return List.of("2025-10", "2025-11", "2025-12");
+            default: return List.of("2025-01", "2025-02", "2025-03");
+        }
+    }
+}
